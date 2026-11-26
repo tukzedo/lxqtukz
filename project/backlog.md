@@ -192,6 +192,20 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 		- The run prints one line per test, such as `PASS decp8 empty input round-trips`, or `FAIL` or `SKIP`. Now the scripts print `ok:` and `FAIL:` with the name only.
 		- `Test case` rows in the backlog name the IDs.
 
+- The updater units are gone after a reboot when `/opt` is its own ZFS dataset
+	- ID: 2026112615383082
+	- Type: Bug
+	- Status: Queued
+	- Priority|Severity: Avg
+	- Opened: 20261126-153830
+	- Opened by: t00mietum
+	- Related IDs: 2026101509181633
+	- Test environment: tukzedo Debian 13 guest t2nsn, 0.1.0-alpha1 from the Nov 10 release archive.
+	- Incorrect behavior: `install.bash` links `lxqtukz-update.service` and `.timer` into `/etc/systemd/system/` from `/opt/lxqtukz/`. On tukzedo, `/opt` is a separate ZFS dataset that mounts after systemd loads its units. The links dangle at that point, so `lxqtukz-update.timer` is missing after a reboot.
+	- Expected behavior: The units load at boot however `/opt` is mounted. For example, install copies of the unit files into `/etc/systemd/system/` instead of links, and rewrite them on every install and version switch.
+	- Reproduced: Yes, 20261126, on t2nsn.
+	- Estimated effort: Low
+
 - CICD reset: temp files and safe removal
 	- ID: 2026102416315764
 	- Type: Task
@@ -387,6 +401,8 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490203
+	- Progress log:
+		- 20261126: the Nov 10 release archive's `lxqtukz-update` still names `t00mietum/lxqtukz`, so rebuild it from `dev` before publishing. On t2nsn the installed updater says "no releases found", since nothing is published yet.
 
 - Sign `sha256sums.txt` with minisign or sigstore, and have the installer check it.
 	- ID: 2026101221490222
