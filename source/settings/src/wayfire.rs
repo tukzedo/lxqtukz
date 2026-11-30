@@ -16,7 +16,6 @@ use crate::ini::Ini;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::fs;
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 /// The directories to look in, from the environment, so tests can point them
@@ -31,32 +30,15 @@ pub struct Xdg {
 	pub state_home: PathBuf,
 }
 
-fn split(var: &str, fallback: &str) -> Vec<PathBuf> {
-	let value = std::env::var(var).ok().filter(|v| !v.is_empty());
-	value
-		.as_deref()
-		.unwrap_or(fallback)
-		.split(':')
-		.filter(|p| !p.is_empty())
-		.map(PathBuf::from)
-		.collect()
-}
-
 impl Xdg {
+	// XDG lookups live in the kit now.
 	pub fn from_env() -> Xdg {
-		let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
 		Xdg {
-			wayfire_file: std::env::var_os("WAYFIRE_CONFIG_FILE")
-				.filter(|v| !v.is_empty())
-				.map(PathBuf::from),
-			config_home: std::env::var_os("XDG_CONFIG_HOME")
-				.filter(|v| !v.is_empty())
-				.map_or_else(|| home.join(".config"), PathBuf::from),
-			config_dirs: split("XDG_CONFIG_DIRS", "/etc/xdg"),
-			data_dirs: split("XDG_DATA_DIRS", "/usr/local/share:/usr/share"),
-			state_home: std::env::var_os("XDG_STATE_HOME")
-				.filter(|v| !v.is_empty())
-				.map_or_else(|| home.join(".local/state"), PathBuf::from),
+			wayfire_file: toolkit::env::env_path("WAYFIRE_CONFIG_FILE"),
+			config_home: toolkit::paths::xdg_config_home().unwrap_or_else(|| PathBuf::from(".config")),
+			config_dirs: toolkit::paths::xdg_config_dirs(),
+			data_dirs: toolkit::paths::xdg_data_dirs(),
+			state_home: toolkit::paths::xdg_state_home().unwrap_or_else(|| PathBuf::from(".local/state")),
 		}
 	}
 }
@@ -262,23 +244,8 @@ impl Held {
 // Through a temporary file and a rename, so Wayfire never reads half a file
 // and an interrupted save leaves the old one whole.
 fn save(path: &Path, text: &str) -> std::io::Result<()> {
-	let dir = path.parent().unwrap_or(Path::new("."));
-	fs::create_dir_all(dir)?;
-	let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("wayfire.ini");
-	let temp = dir.join(format!(".{name}.{}.tmp", std::process::id()));
-	let result = (|| {
-		let mut file = fs::File::create(&temp)?;
-		file.write_all(text.as_bytes())?;
-		file.sync_all()?;
-		if let Ok(meta) = fs::metadata(path) {
-			fs::set_permissions(&temp, meta.permissions())?;
-		}
-		fs::rename(&temp, path)
-	})();
-	if result.is_err() {
-		let _ = fs::remove_file(&temp);
-	}
-	result
+	fs::create_dir_all(path.parent().unwrap_or(Path::new(".")))?;
+	toolkit::replace::replace_file(path, text.as_bytes())
 }
 
 /// `<option name="x">...<default>v</default>` pairs from a plugin's metadata.
@@ -319,8 +286,6 @@ pub mod tests {
 	use super::{Wayfire, Xdg, option_defaults};
 	use std::fs;
 	use std::path::{Path, PathBuf};
-	use std::sync::OnceLock;
-	use std::time::{SystemTime, UNIX_EPOCH};
 
 	pub const IDLE_XML: &str = r#"<?xml version="1.0"?>
 <wayfire>
@@ -370,11 +335,14 @@ pub mod tests {
 	/// and an admin's file.
 	pub struct Scratch {
 		pub root: PathBuf,
+		// removed when this drops, after a failed assert too
+		_dir: toolkit::testdir::Scratch,
 	}
 
 	impl Scratch {
 		pub fn new(name: &str, user: Option<&str>, system: Option<&str>) -> Scratch {
-			let root = run_dir().join(name);
+			let dir = toolkit::testdir::Scratch::new(run_dir(), "case_", name).unwrap();
+			let root = dir.to_path_buf();
 			let meta = root.join("data/wayfire/metadata");
 			fs::create_dir_all(&meta).unwrap();
 			fs::write(meta.join("idle.xml"), IDLE_XML).unwrap();
@@ -387,7 +355,7 @@ pub mod tests {
 				fs::create_dir_all(root.join("etc/lxqtukz")).unwrap();
 				fs::write(root.join("etc/lxqtukz/wayfire.ini"), text).unwrap();
 			}
-			Scratch { root }
+			Scratch { root, _dir: dir }
 		}
 
 		pub fn xdg(&self) -> Xdg {
@@ -409,45 +377,12 @@ pub mod tests {
 		}
 	}
 
-	impl Drop for Scratch {
-		fn drop(&mut self) {
-			// Only ever the case folder this made, under this run's folder.
-			if self.root.starts_with(run_dir()) && self.root.join("data/wayfire").is_dir() {
-				let _ = fs::remove_dir_all(&self.root);
-				let _ = fs::remove_dir(run_dir());
-			}
-		}
-	}
-
-	// One folder per test run, named for when it started, with a folder per
-	// case under it.
+	// One folder per test run, removed at exit when every test passed.
 	fn run_dir() -> &'static Path {
-		static DIR: OnceLock<PathBuf> = OnceLock::new();
-		DIR.get_or_init(|| {
-			let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
-			let secs = now.as_secs();
-			let (days, day_secs) = (secs / 86_400, secs % 86_400);
-			// civil date from days since 1970-01-01, after Howard Hinnant
-			let z = days as i64 + 719_468;
-			let era = z.div_euclid(146_097);
-			let doe = z - era * 146_097;
-			let leap_days = doe / 1460 - doe / 36_524 + doe / 146_096;
-			let yoe = (doe - leap_days) / 365;
-			let year_start = 365 * yoe + yoe / 4 - yoe / 100;
-			let doy = doe - year_start;
-			let mp = (5 * doy + 2) / 153;
-			let day = doy - (153 * mp + 2) / 5 + 1;
-			let month = if mp < 10 { mp + 3 } else { mp - 9 };
-			let year = yoe + era * 400 + i64::from(month <= 2);
-			let stamp = format!(
-				"{year:04}{month:02}{day:02}-{:02}{:02}{:02}{:02}",
-				day_secs / 3600,
-				day_secs / 60 % 60,
-				day_secs % 60,
-				now.subsec_millis() / 10
-			);
-			std::env::temp_dir().join(format!("test_lxqtukz-settings_{stamp}"))
-		})
+		toolkit::testdir::run_dir(
+			&toolkit::testdir::host_temp_base("lxqtukz-settings"),
+			"lxqtukz-settings",
+		)
 	}
 
 	#[test]
