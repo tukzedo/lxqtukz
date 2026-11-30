@@ -20,6 +20,7 @@ wayland-client = "0.31"
 wayland-protocols = { version = "0.32", features = ["client", "staging"] }
 wayland-protocols-wlr = { version = "0.3", features = ["client"] }
 shcl = { git = "https://github.com/jim-collier/shcl", rev = "9effd271996a9c9958c373a8f34db214c6083f22" }
+toolkit = { path = "../toolkit" }
 
 [build-dependencies]
 cxx-qt-build = "0.10"

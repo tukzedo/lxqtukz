@@ -253,6 +253,21 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 		- 20261110: shellcheck's output goes to `cicd/artifacts/lint/`, rotated, and `cicd/utility/lint-report.bash --check` prints only what's new. The tool pins are in `cicd/config.bash`. `cicd/cicd.bash` syncs first. Left: clippy's output is in the Settings check, not the lint log, and markdownlint isn't installed on this box.
 			- 20261116: markdownlint 0.49.1 is installed on b28l now. Its first run fails, filed as 2026111616220500.
 
+- Settings unit tests on a host CICD run write outside the run's temp folder
+	- ID: 2026112922473925
+	- Type: Bug
+	- Status: Queued
+	- Priority|Severity: Low
+	- Opened: 20261129-224739
+	- Opened by: t00mietum
+	- Related IDs: 2026102416315764
+	- Incorrect behavior: When `cicd/cicd.bash` runs the settings check on this box rather than in the container, the unit tests make their folder under `<HOST_TEMP>/lxqtukz-settings/` instead of in the run's temp folder. The run's trap removes only the run's own folder, and its 2-day sweep only looks in `<HOST_TEMP>/lxqtukz/`. So a test run that's killed or stopped with Ctrl+C leaves its folder there, and it's never removed. A container run isn't affected, since its `/tmp` is gone when the container exits.
+	- Expected behavior: A host run's unit test folder goes inside the run's temp folder, as it did before. For example, `cicd/settings.bash` could set `LXQTUKZ_SETTINGS_TEST_DIR` to a folder inside `TMPDIR`, and the shared toolkit then uses that folder as it is.
+	- Reproduced: Yes, 20261129, with both `TMPDIR` and `HOST_TEMP` set. The tests made their folder under `HOST_TEMP`, and a test run killed partway left it there with a case folder in it.
+	- Actual cause: `toolkit::testdir::host_temp_base` takes `HOST_TEMP` ahead of the temp folder that `TMPDIR` names. The old `run_dir` in `source/settings/src/wayfire.rs` used the temp folder.
+	- Origin: The shared toolkit change on branch `kit`, which moved the test module's `run_dir` onto `toolkit::testdir`. It wasn't seen in an earlier review. Confirmed (reproduced).
+	- Estimated effort: Low
+
 - Lint fails on markdownlint
 	- ID: 2026111616220500
 	- Type: Bug

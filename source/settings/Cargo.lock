@@ -365,6 +365,7 @@ dependencies = [
  "cxx-qt-lib",
  "rustix",
  "shcl",
+ "toolkit",
  "wayland-client",
  "wayland-protocols",
  "wayland-protocols-wlr",
@@ -582,6 +583,10 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
+
+[[package]]
+name = "toolkit"
+version = "0.1.0"
 
 [[package]]
 name = "unicode-ident"
