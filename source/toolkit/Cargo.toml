@@ -3,13 +3,13 @@ name = "toolkit"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
-description = "Small helpers each project carries its own copy of"
+description = "Small helpers, copied into each project that uses them"
 license = "MIT"
 publish = false
 
-# A copy. The canonical one is in common-code/rust/toolkit, so a fix goes there
-# first and then out to every repo that has it. It has no tests of its own; they
-# live beside the canonical copy, in toolkit-tests.
+# A copy, shared with other projects. A fix goes into the shared copy first,
+# then out to every repo that has it. Its tests live with the shared copy, not
+# here.
 
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }

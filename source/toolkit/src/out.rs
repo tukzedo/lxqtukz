@@ -29,7 +29,7 @@ pub fn write_out(text: &str) -> io::Result<()> {
 	write_text(&mut io::stdout().lock(), text)
 }
 
-/// Writes `text` to stderr in one write, so another thread's line can't land
+/// Writes `text` to stderr in one write, so another thread's line can't end up
 /// in the middle of it. A failure is dropped.
 pub fn write_err(text: &str) {
 	let _ = io::stderr().lock().write_all(text.as_bytes());
