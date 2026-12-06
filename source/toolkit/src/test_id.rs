@@ -38,7 +38,7 @@ impl TestId {
 impl Drop for TestId {
 	fn drop(&mut self) {
 		// libtest captures only the print macros, so a write to stderr gets
-		// through. One write, so another test's line can't land inside it.
+		// through. One write, so another test's line can't end up inside it.
 		let _ = std::io::stderr().write_all(self.line(std::thread::panicking()).as_bytes());
 	}
 }

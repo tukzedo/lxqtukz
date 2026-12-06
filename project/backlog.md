@@ -268,6 +268,19 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Origin: The shared toolkit change on branch `kit`, which moved the test module's `run_dir` onto `toolkit::testdir`. It wasn't seen in an earlier review. Confirmed (reproduced).
 	- Estimated effort: Low
 
+- A settings save that's cut off leaves a temp file that's never removed
+	- ID: 2026120521235955
+	- Type: Bug
+	- Status: Queued
+	- Priority|Severity: Low
+	- Opened: 20261205-212359
+	- Opened by: t00mietum
+	- Incorrect behavior: The settings app saves `wayfire.ini` and `settings-held.shcl` by writing a temp file beside each one and renaming it. If the app is killed or the box loses power between the write and the rename, a hidden `.<name>.<pid>-<n>.tmp` file stays in that folder. Each save picks a new name, so no later save reuses or removes it.
+	- Expected behavior: A leftover temp file is removed once it's old enough that no save can still be writing it. The shared toolkit now has `toolkit::replace::sweep_stale` for this, and `Wayfire::open` in `source/settings/src/wayfire.rs` could call it on both folders.
+	- Reproduced: No.
+	- Origin: The per-process temp name in `save` dates from e1f964bd. The shared toolkit change on branch `kit-refresh` added `sweep_stale`, but nothing here calls it. It wasn't seen in an earlier review. Plausible (read only).
+	- Estimated effort: Low
+
 - Lint fails on markdownlint
 	- ID: 2026111616220500
 	- Type: Bug

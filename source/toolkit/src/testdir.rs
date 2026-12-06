@@ -49,9 +49,21 @@ pub enum Removal {
 }
 
 /// `<HOST_TEMP>/<project>`, or `<temp dir>/<project>` without `HOST_TEMP`.
+/// When `TMPDIR` is a folder inside `<HOST_TEMP>/<project>`, it's this project's
+/// own pipeline run folder by the box's rule, and that's the base instead, with
+/// its links resolved. A `TMPDIR` anywhere else changes nothing.
 #[must_use]
 pub fn host_temp_base(project: &str) -> PathBuf {
-	crate::env::env_path("HOST_TEMP").unwrap_or_else(std::env::temp_dir).join(project)
+	let base = crate::env::env_path("HOST_TEMP").unwrap_or_else(std::env::temp_dir).join(project);
+	pipeline_run_folder(&base).unwrap_or(base)
+}
+
+// The pipeline's exit trap and stale sweep only look inside its run folder, so
+// a test run folder nested there is cleaned up after a killed run too.
+fn pipeline_run_folder(base: &Path) -> Option<PathBuf> {
+	let tmp = fs::canonicalize(crate::env::env_path("TMPDIR")?).ok()?;
+	let base = fs::canonicalize(base).ok()?;
+	(tmp != base && tmp.starts_with(&base)).then_some(tmp)
 }
 
 /// The mark that says a run folder is this run's: `.test_<project>_owner`. The
@@ -256,8 +268,8 @@ pub struct Scratch {
 }
 
 impl Scratch {
-	/// Makes an empty one. `base` is made if it's missing and has to be a real
-	/// folder, not a link. `prefix` names the project and kind, such as
+	/// Makes an empty one. `base` is made if it's missing, and a link there is
+	/// refused. `prefix` names the project and kind, such as
 	/// `test_tukfs-hash_unit_`. `tag` is a-z, 0-9, `_` and `-`, and 2 tests never
 	/// share one. A folder left at the name by an earlier run with the same pid
 	/// is removed first.
