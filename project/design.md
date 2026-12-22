@@ -87,6 +87,7 @@ It follows upstream releases for as long as the project lives. The patches may g
 	- `settings.bash` checks the settings app and runs it on a headless Wayfire, in the test container from `linux/Dockerfile.test`. Last, on the host, it copies the release build to `~/.local/bin/lxqtukz-settings`. Only the latest is kept.
 	- `paste.bash` checks copy and paste between apps on a headless Wayfire, using the release build's Wayfire and QTerminal, in the same container.
 	- `session.bash` starts the release build's session on a headless Wayfire with its own session bus, in the same container. It checks that the wallpaper, D-Bus started services and the portal come from the prefix, that nothing starts pcmanfm-qt and Super+E opens the default file manager, and that the lock key and the idle lock lock the screen with gtklock.
+	- Memory: every script that starts a container caps it through `utility/include/memcap.bash`. `CICD_MEM_CAP` is a docker size such as `24g`, or `none`, and defaults to a third of the RAM, 4g to 32g. Each `docker run` gets `--memory <cap> --memory-swap <cap> --oom-score-adj 1000`, so no swap, and first in line for the OOM killer. Where a user systemd works, the script also runs in a user scope with the same cap, under `choom -n 1000`. A step killed at the cap exits 137.
 
 - `nix/`: overlay, package and NixOS module. `flake.nix` is at the root.
 

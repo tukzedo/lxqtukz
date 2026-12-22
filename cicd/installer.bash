@@ -34,6 +34,9 @@ source "${REPO_ROOT}/cicd/utility/include/echo.bash"
 
 fAbort(){ printf "\nINSTALLER TEST ABORTED (exit %s) at line %s: %s\n\n" "$1" "$2" "$3" >&2; exit "$1"; }
 trap 'fAbort $? $LINENO "$BASH_COMMAND"' ERR
+# shellcheck source=utility/include/memcap.bash
+source "${REPO_ROOT}/cicd/utility/include/memcap.bash"
+fMemCap_Init "${BASH_SOURCE[0]}" "$@"
 
 IMAGE="lxqtukz-test-installer"
 TARGET="debian13-$(uname -m)"
@@ -63,7 +66,7 @@ if [[ -z "${inside}" ]]; then
 	fSection "Build image ${IMAGE}"
 	docker build -q -t "${IMAGE}" -f "${REPO_ROOT}/cicd/linux/Dockerfile.installer" "${REPO_ROOT}/cicd/linux" >/dev/null
 	## No deps file beside the archive, so the installer skips apt.
-	exec docker run --rm -i \
+	exec docker run --rm -i "${ctrMem[@]+"${ctrMem[@]}"}" \
 		-v "${REPO_ROOT}:/src:ro" \
 		-v "${tarball}:/release/${tarball##*/}:ro" \
 		"${IMAGE}" /src/cicd/installer.bash --inside "/release/${tarball##*/}"

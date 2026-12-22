@@ -17,7 +17,11 @@
 ##	              run, which are off and why, the leak check lengths with
 ##	              stand-in checks, and the options it refuses. Then
 ##	              hooks/pre-push in a scratch repo with a stand-in cicd.bash
-##	- Syntax: cicd/tooling.bash [upstream] [dogfood] [cicd]
+##	    memcap    build.bash's memory cap, with docker and systemd-run
+##	              replaced by stubs: the default and its clamps, an override,
+##	              none, bad values, the user scope and no user systemd. And
+##	              every docker run in cicd/ takes the cap.
+##	- Syntax: cicd/tooling.bash [upstream] [dogfood] [cicd] [memcap]
 ##	History: At bottom of script.
 
 ##	Copyright © 2026 t00mietum (CryptogID: ปʬϝღถɔ4რఠΔթะ9ƾǝu)
@@ -37,11 +41,11 @@ trap 'fAbort $? $LINENO "$BASH_COMMAND"' ERR
 
 stages=()
 while (($#)); do case "$1" in
-	upstream|dogfood|cicd) stages+=("$1"); shift ;;
+	upstream|dogfood|cicd|memcap) stages+=("$1"); shift ;;
 	-h|--help) sed -n '/^##\t- Purpose/,/^##\tHistory/p' "${BASH_SOURCE[0]}" | sed 's/^##\t\{0,1\}//'; exit 0 ;;
 	*) fDie "unknown argument: $1" ;;
 esac; done
-((${#stages[@]})) || stages=(upstream dogfood cicd)
+((${#stages[@]})) || stages=(upstream dogfood cicd memcap)
 
 run="$(mktemp -d "${TMPDIR:-/tmp}/test_lxqtukz-tooling_$(date +%Y%m%d-%H%M%S%2N)_XXXX")"
 fCleanup(){ [[ -d "${run}" && "${run}" == */test_lxqtukz-tooling_* ]] && rm -rf "${run}"; return 0; }
@@ -147,7 +151,7 @@ fStage_dogfood(){
 	fDogfood(){ ## args...
 		: > "${log}"
 		local -i rc=0
-		PATH="${stubs}:${PATH}" "${repo}/cicd/build.bash" "$@" > "${run}/dogfood/out" 2>&1 || rc=$?
+		CICD_MEM_CAP=none PATH="${stubs}:${PATH}" "${repo}/cicd/build.bash" "$@" > "${run}/dogfood/out" 2>&1 || rc=$?
 		cat "${log}"; echo "rc=${rc}"
 	}
 	local install="sudo install.bash -y" check="sudo sh -c" uninstall="lxqtukz-update --uninstall -y" settings="settings.bash dogfood"
@@ -330,6 +334,87 @@ fStage_cicd(){
 }
 
 
+fStage_memcap(){
+	fSection "memory cap"
+	local repo="${run}/memcap/repo" stubs="${run}/memcap/stubs" log="${run}/memcap/log" meminfo="${run}/memcap/meminfo"
+	local include out bad file ok
+	mkdir -p "${repo}/cicd/linux" "${repo}/upstream" "${stubs}"
+	cp -r "${REPO_ROOT}/cicd/utility" "${repo}/cicd/"
+	cp "${REPO_ROOT}/upstream/components.conf" "${repo}/upstream/"
+	cp "${REPO_ROOT}/version" "${repo}/"
+	cp "${REPO_ROOT}/cicd/build.bash" "${repo}/cicd/"
+	include="${repo}/cicd/utility/include/memcap.bash"
+	[[ ! -f "${include}" ]] || sed -i "s|/proc/meminfo|${meminfo}|" "${include}"
+	printf '#!/usr/bin/env bash\necho "upstream.bash $*" >> "%s"\n' "${log}" > "${repo}/cicd/upstream.bash"
+	printf '#!/usr/bin/env bash\necho "docker $*" >> "%s"\n' "${log}" > "${stubs}/docker"
+	## Logs what it was asked and starts nothing. With SR_FAILS set its probe
+	## fails, as on a box with no user systemd.
+	printf '#!/usr/bin/env bash\necho "systemd-run $*" >> "%s"\n[[ "$*" != "--user --scope --quiet true" || -z "${SR_FAILS:-}" ]]\n' "${log}" > "${stubs}/systemd-run"
+	printf '#!/usr/bin/env bash\nexit 0\n' > "${stubs}/choom"
+	chmod 755 "${repo}/cicd/upstream.bash" "${stubs}"/*
+
+	fMemTotal(){ printf 'MemTotal:       %s kB\n' "$1" > "${meminfo}"; }
+	## Prints the stub log, then the script's exit status. Args are env settings.
+	fBuild(){ ## [VAR=value...]
+		: > "${log}"
+		local -i rc=0
+		env -u CICD_MEM_CAP -u LXQTUKZ_MEM_SCOPE "$@" PATH="${stubs}:${PATH}" "${repo}/cicd/build.bash" --jobs 3 > "${run}/memcap/out" 2>&1 || rc=$?
+		cat "${log}"; echo "rc=${rc}"
+	}
+	fRunLine(){ grep -m1 '^docker run ' <<<"$1" || true; }
+	fCapped(){ ## label log size
+		if [[ " $(fRunLine "$2") " == *" --memory $3 --memory-swap $3 --oom-score-adj 1000 "* ]]; then fCheck "$1" ok; else fCheck "$1" fail "$2"; fi
+	}
+
+	fMemTotal 50331648
+	fCapped "48 GB: a third, 16g, with no swap, first for the OOM killer" "$(fBuild LXQTUKZ_MEM_SCOPE=x)" 16g
+	fMemTotal 8388608
+	fCapped "8 GB: no less than 4g" "$(fBuild LXQTUKZ_MEM_SCOPE=x)" 4g
+	fMemTotal 131072000
+	fCapped "125 GB: no more than 32g" "$(fBuild LXQTUKZ_MEM_SCOPE=x)" 32g
+	fMemTotal 50331648
+	fCapped "CICD_MEM_CAP=7g" "$(fBuild LXQTUKZ_MEM_SCOPE=x CICD_MEM_CAP=7g)" 7g
+	fCapped "CICD_MEM_CAP=7G is 7g" "$(fBuild LXQTUKZ_MEM_SCOPE=x CICD_MEM_CAP=7G)" 7g
+
+	out="$(fBuild CICD_MEM_CAP=none)"
+	if [[ -n "$(fRunLine "${out}")" && " $(fRunLine "${out}") " != *" --memory"* && " $(fRunLine "${out}") " != *" --oom-score-adj"* ]]; then
+		fCheck "none: no cap" ok
+	else
+		fCheck "none: no cap" fail "${out}"
+	fi
+	fHas "none: no scope" "${out}" ! "systemd-run --user --scope --quiet true"
+
+	ok=ok
+	for bad in 12x 0 -1g 1.5g "8g " "g" "1t" "x[\$(touch ${run}/memcap/ran)]" '$((1+1))g'; do
+		out="$(fBuild LXQTUKZ_MEM_SCOPE=x CICD_MEM_CAP="${bad}")"
+		if [[ "${out}" != "rc=1" ]] || ! grep -qF "CICD_MEM_CAP '${bad}' isn't a size like 24g, or none" "${run}/memcap/out"; then
+			ok=fail; fEcho_Clean "  '${bad}': ${out//$'\n'/ | }"
+		fi
+	done
+	fCheck "bad values fail, and start nothing" "${ok}"
+	if [[ ! -e "${run}/memcap/ran" ]]; then fCheck "a \$(...) in CICD_MEM_CAP doesn't run" ok; else fCheck "a \$(...) in CICD_MEM_CAP doesn't run" fail; fi
+
+	out="$(fBuild CICD_MEM_CAP=7g)"
+	fSame "user systemd: runs again in a scope, once" "${out}" \
+		"systemd-run --user --scope --quiet true"$'\n'"systemd-run --user --scope --quiet -p MemoryMax=7G -p MemorySwapMax=0 -p OOMPolicy=continue choom -n 1000 -- bash ${repo}/cicd/build.bash --jobs 3"$'\nrc=0'
+	out="$(fBuild CICD_MEM_CAP=7g SR_FAILS=1)"
+	fSame "no user systemd: no scope" "$(grep -c -- '-p MemoryMax' <<<"${out}" || true)" 0
+	fCapped "no user systemd: the container is still capped" "${out}" 7g
+
+	## The other scripts need a release or a GPU to run, so they're read.
+	ok=ok
+	for file in "${REPO_ROOT}"/cicd/*.bash; do
+		[[ "${file}" != */tooling.bash ]] || continue
+		grep -q '^[^#]*docker run' "${file}" || continue
+		if grep '^[^#]*docker run' "${file}" | grep -vqF '"${ctrMem[@]+"${ctrMem[@]}"}"' \
+			|| ! grep -qxF 'fMemCap_Init "${BASH_SOURCE[0]}" "$@"' "${file}"; then
+			ok=fail; fEcho_Clean "  ${file##*/}"
+		fi
+	done
+	fCheck "every docker run in cicd/ takes the cap" "${ok}"
+}
+
+
 for stage in "${stages[@]}"; do "fStage_${stage}"; done
 if ((failed)); then fDie "${failed} check(s) failed"; fi
 fEcho "done: ${stages[*]}"
@@ -337,6 +422,7 @@ fEcho "done: ${stages[*]}"
 
 ##	History:
 ##		- 2026-10-15: Created.
+##		- 2026-11-09: memcap stage.
 ##		- 2026-11-10: dogfood checks the settings.bash dogfood call.
 ##		- 2026-11-10: The cicd stage: cicd.bash's options, and the pre-push hook.
 ##		- 2026-11-10: dogfood checks build.bash --no-build.

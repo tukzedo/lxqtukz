@@ -34,6 +34,9 @@ source "${REPO_ROOT}/cicd/utility/include/echo.bash"
 
 fAbort(){ printf "\nPASTE ABORTED (exit %s) at line %s: %s\n\n" "$1" "$2" "$3" >&2; exit "$1"; }
 trap 'fAbort $? $LINENO "$BASH_COMMAND"' ERR
+# shellcheck source=utility/include/memcap.bash
+source "${REPO_ROOT}/cicd/utility/include/memcap.bash"
+fMemCap_Init "${BASH_SOURCE[0]}" "$@"
 
 BUILD_IMAGE="lxqtukz-build-debian13"
 TEST_IMAGE="lxqtukz-test-debian13"
@@ -88,7 +91,7 @@ if ((! here)); then
 	{ echo "root:x:0:0:root:/root:/bin/bash"; echo "tester:x:$(id -u):$(id -g):tester:/tmp:/bin/bash"; } > "${passwd}"
 	flags=()
 	((! system)) || flags+=(--system)
-	docker run --rm -i \
+	docker run --rm -i "${ctrMem[@]+"${ctrMem[@]}"}" \
 		-v "${REPO_ROOT}:/src:ro" -w /src \
 		-v "${passwd}:/etc/passwd:ro" \
 		"${mounts[@]+"${mounts[@]}"}" \
