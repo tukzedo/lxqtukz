@@ -42,6 +42,9 @@ source "${REPO_ROOT}/cicd/utility/include/components.bash"
 
 fAbort(){ printf "\nBUILD ABORTED (exit %s) at line %s: %s\n\n" "$1" "$2" "$3" >&2; exit "$1"; }
 trap 'fAbort $? $LINENO "$BASH_COMMAND"' ERR
+# shellcheck source=utility/include/memcap.bash
+source "${REPO_ROOT}/cicd/utility/include/memcap.bash"
+fMemCap_Init "${BASH_SOURCE[0]}" "$@"
 
 IMAGE="lxqtukz-build-debian13"
 TARGET="debian13-$(uname -m)"
@@ -140,7 +143,7 @@ if ((! here)); then
 	mkdir -p "${REPO_ROOT}/work/prefix/${TARGET}"
 	## Git in the container refuses the repo, which isn't root's, and in a
 	## worktree its .git points outside the mount. So the commit is read here.
-	inContainer=(docker run --rm -i
+	inContainer=(docker run --rm -i "${ctrMem[@]+"${ctrMem[@]}"}"
 		-v "${REPO_ROOT}:/src" -w /src
 		-v "${REPO_ROOT}/work/prefix/${TARGET}:$(dirname "${PREFIX}")"
 		-e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" -e LXQTUKZ_COMMIT="$(fCommit)"

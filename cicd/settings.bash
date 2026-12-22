@@ -35,6 +35,9 @@ source "${REPO_ROOT}/cicd/utility/include/echo.bash"
 
 fAbort(){ printf "\nSETTINGS ABORTED (exit %s) at line %s: %s\n\n" "$1" "$2" "$3" >&2; exit "$1"; }
 trap 'fAbort $? $LINENO "$BASH_COMMAND"' ERR
+# shellcheck source=utility/include/memcap.bash
+source "${REPO_ROOT}/cicd/utility/include/memcap.bash"
+fMemCap_Init "${BASH_SOURCE[0]}" "$@"
 
 BUILD_IMAGE="lxqtukz-build-debian13"
 TEST_IMAGE="lxqtukz-test-debian13"
@@ -121,7 +124,7 @@ if ((! here)); then
 	done
 	if ((dogfood)) && [[ " ${inside[*]} " != *" build "* ]]; then inside+=(build); fi
 	if ((${#inside[@]})); then
-		docker run --rm -i \
+		docker run --rm -i "${ctrMem[@]+"${ctrMem[@]}"}" \
 			-v "${REPO_ROOT}:/src" -w /src \
 			--user "$(id -u):$(id -g)" \
 			-e HOME=/tmp -e CARGO_HOME=/src/work/cargo -e KEYS_TRACE="${KEYS_TRACE:-0}" \
