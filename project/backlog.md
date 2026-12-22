@@ -17,6 +17,8 @@ This is a product backlog just for pre-v1.0.0 release. After that, bugs, feature
 
 <!-- /TOC -->
 
+Round target: v0.1.0-alpha1
+
 ## Issues
 
 Sorted per the notes in [Template](#template). A milestone is a Task, and its items point to it with Parent ID.
@@ -54,6 +56,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490202
 	- Type: Task
 	- Status: Started
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 
@@ -61,6 +64,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101412285000
 	- Type: Feature
 	- Status: Started
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261014-122850
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490202
@@ -75,6 +79,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101412285001
 	- Type: Feature
 	- Status: Started
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261014-122850
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490202
@@ -103,12 +108,14 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Decisions:
 		- Don't move to a buildx builder of the project's own instead. shcl tried that on 2026-11-02. A cold build of a 2 GB image took 299 s against 266 s on the default builder, and the builder kept a second 3 GB copy of the layers for a week. shcl is going back to the default builder. (JC, me)
 	- Estimated effort: Low
+	- Target version: v0.1.0-alpha1
 
 - Pre-next-cut: Builds clean up stale artifacts and side effects
 	- ID: 2026101911150202
 	- Type: Enhancement
 	- Status: Queued
 	- Priority|Severity: High
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261019-111500
 	- Opened by: t00mietum
 	- Requirements:
@@ -125,6 +132,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Type: Task
 	- Status: Queued
 	- Priority|Severity: High
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261024-163157
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490203
@@ -141,6 +149,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Type: Task
 	- Status: Queued
 	- Priority|Severity: High
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261024-163157
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490203
@@ -157,6 +166,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Type: Task
 	- Status: Queued
 	- Priority|Severity: High
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261024-163157
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490203
@@ -172,6 +182,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Type: Task
 	- Status: Queued
 	- Priority|Severity: High
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261024-163157
 	- Opened by: t00mietum
 	- Requirements:
@@ -184,6 +195,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Type: Task
 	- Status: Queued
 	- Priority|Severity: High
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261024-163157
 	- Opened by: t00mietum
 	- Requirements:
@@ -205,12 +217,14 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Expected behavior: The units load at boot however `/opt` is mounted. For example, install copies of the unit files into `/etc/systemd/system/` instead of links, and rewrite them on every install and version switch.
 	- Reproduced: Yes, 20261126, on t2nsn.
 	- Estimated effort: Low
+	- Target version: v0.1.0-alpha1
 
 - CICD reset: temp files and safe removal
 	- ID: 2026102416315764
 	- Type: Task
 	- Status: Queued
 	- Priority|Severity: Avg
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261024-163157
 	- Opened by: t00mietum
 	- Related IDs: 2026101911150202
@@ -228,6 +242,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Type: Task
 	- Status: Queued
 	- Priority|Severity: Avg
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261024-163157
 	- Opened by: t00mietum
 	- Requirements:
@@ -240,6 +255,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Type: Task
 	- Status: Queued
 	- Priority|Severity: Avg
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261024-163157
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490203
@@ -267,6 +283,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Actual cause: `toolkit::testdir::host_temp_base` takes `HOST_TEMP` ahead of the temp folder that `TMPDIR` names. The old `run_dir` in `source/settings/src/wayfire.rs` used the temp folder.
 	- Origin: The shared toolkit change on branch `kit`, which moved the test module's `run_dir` onto `toolkit::testdir`. It wasn't seen in an earlier review. Confirmed (reproduced).
 	- Estimated effort: Low
+	- Target version: v0.1.0-alpha1
 
 - A settings save that's cut off leaves a temp file that's never removed
 	- ID: 2026120521235955
@@ -280,6 +297,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Reproduced: No.
 	- Origin: The per-process temp name in `save` dates from e1f964bd. The shared toolkit change on branch `kit-refresh` added `sweep_stale`, but nothing here calls it. It wasn't seen in an earlier review. Plausible (read only).
 	- Estimated effort: Low
+	- Target version: v0.1.0-alpha1
 
 - Lint fails on markdownlint
 	- ID: 2026111616220500
@@ -299,6 +317,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026111015271654
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261110-152716
 	- Opened by: t00mietum
 	- Related IDs: 2026111015271653 in tukzedo-linux
@@ -312,6 +331,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490200
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 
@@ -319,6 +339,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490201
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 
@@ -326,6 +347,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490203
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 
@@ -333,6 +355,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490209
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490200
@@ -341,6 +364,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490210
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490200
@@ -349,6 +373,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490211
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490201
@@ -357,6 +382,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490212
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490201
@@ -365,6 +391,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490213
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490201
@@ -373,6 +400,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490214
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490201
@@ -381,6 +409,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490215
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490202
@@ -389,6 +418,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490217
 	- Type: Enhancement
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490202
@@ -397,6 +427,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490218
 	- Type: Feature
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490202
@@ -406,6 +437,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490219
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490202
@@ -414,6 +446,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490220
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490203
@@ -426,6 +459,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490221
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490203
@@ -436,6 +470,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490222
 	- Type: Feature
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490203
@@ -444,6 +479,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490223
 	- Type: Feature
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490203
@@ -452,6 +488,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101418182800
 	- Type: Feature
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261014-181828
 	- Opened by: t00mietum
 	- Note: the full list is in the design doc, `design_docs/20260930-145721_settings-dialog.md`, under Specification and Roadmap.
@@ -460,6 +497,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101415260900
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261014-152609
 	- Opened by: t00mietum
 
@@ -467,6 +505,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101415260901
 	- Type: Feature
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261014-152609
 	- Opened by: t00mietum
 
@@ -474,6 +513,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101415260902
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261014-152609
 	- Opened by: t00mietum
 
@@ -481,6 +521,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101412243400
 	- Type: Feature
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261014-122434
 	- Opened by: t00mietum
 	- Note: tukzedo's own apps, such as silkterm, captain-nemo, the desktop layer and maybe a panel, aren't Qt. Kvantum alone can no longer style a personality.
@@ -492,6 +533,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101609000001
 	- Type: Feature
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261016-090000
 	- Opened by: t00mietum
 	- Requirements:
@@ -505,6 +547,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101609000002
 	- Type: Feature
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261016-090000
 	- Opened by: t00mietum
 	- Requirements:
@@ -521,6 +564,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101609000003
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261016-090000
 	- Opened by: t00mietum
 	- Note: I'll install a Windows XP and a Windows 2000 VM, each with test logins, so that when we get to work on "Personas", there is something to visually compare against.
@@ -562,6 +606,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490227
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 
@@ -569,6 +614,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490228
 	- Type: Feature
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 
@@ -576,6 +622,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490229
 	- Type: Feature
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 
@@ -583,6 +630,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490231
 	- Type: Task
 	- Status: Queued
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 
@@ -591,6 +639,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Type: Task
 	- Status: Queued
 	- Priority|Severity: Avg
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261017-144144
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490203
@@ -614,6 +663,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Type: Task
 	- Status: Queued
 	- Priority|Severity: Avg
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261017-144144
 	- Opened by: t00mietum
 	- Parent ID: 2026101714414452
@@ -644,6 +694,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Type: Task
 	- Status: Queued
 	- Priority|Severity: Avg
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261017-144144
 	- Opened by: t00mietum
 	- Parent ID: 2026101714414452
@@ -688,6 +739,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Type: Task
 	- Status: Queued
 	- Priority|Severity: Avg
+	- Target version: v0.1.0-alpha1
 	- Opened: 20261017-144144
 	- Opened by: t00mietum
 	- Parent ID: 2026101714414452
@@ -1171,6 +1223,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Type: Task
 	- Status: Deferred
 	- Priority|Severity: Low
+	- Target version: TBD
 	- Opened: 20261110-135753
 	- Opened by: t00mietum
 	- Related IDs: 2026101509181628
@@ -1184,6 +1237,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490236
 	- Type: Feature
 	- Status: Deferred
+	- Target version: TBD
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 
@@ -1191,6 +1245,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490237
 	- Type: Feature
 	- Status: Deferred
+	- Target version: TBD
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 
@@ -1198,6 +1253,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490238
 	- Type: Feature
 	- Status: Deferred
+	- Target version: TBD
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 
@@ -1211,12 +1267,11 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- Note: pcmanfm-qt won't be used (20261015). Dropping it is 2026101509181628.
 	- Closed: 20261015-091816
 
-**Stop here for a next release**
-
 - Milestone 5 - tukzedo-linux
 	- ID: 2026101221490204
 	- Type: Task
 	- Status: Queued
+	- Target version: TBD
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 
@@ -1224,6 +1279,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490224
 	- Type: Task
 	- Status: Queued
+	- Target version: TBD
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490204
@@ -1232,6 +1288,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490225
 	- Type: Feature
 	- Status: Queued
+	- Target version: TBD
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490204
@@ -1240,6 +1297,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490226
 	- Type: Feature
 	- Status: Queued
+	- Target version: TBD
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 	- Parent ID: 2026101221490204
@@ -1248,6 +1306,7 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 	- ID: 2026101221490232
 	- Type: Task
 	- Status: Queued
+	- Target version: TBD
 	- Opened: 20261012-214902
 	- Opened by: t00mietum
 
@@ -1269,6 +1328,8 @@ Sorted per the notes in [Template](#template). A milestone is a Task, and its it
 
 	- Rows marked [Bug] are for bugs only, and rows marked [Feature] for features and enhancements. Priority and Severity share one row and one scale. Priority is for a Feature or Enhancement, and Severity for a Bug. Children are not nested. They sit at the top level and point back with Parent ID.
 
+	- Target version is the release an item is meant for. Every item has one, `TBD` when it isn't picked yet. The backlog has no stop lines.
+
 Template:
 
 - Title
@@ -1278,6 +1339,7 @@ Template:
 	- Needs local test suite run?:
 	- Needs external testing:
 	- Priority [Feature|Enhancement] | Severity [Bug]: [Critical|High|Avg|Low]
+	- Target version:
 	- Opened:
 	- Opened by:
 	- Assigned to:
